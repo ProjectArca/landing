@@ -38,8 +38,11 @@ export function HeaderBar({
           <a href="#top" className={!wikiSlug ? 'is-active' : ''} onClick={(e) => { e.preventDefault(); onOpenLanding('top') }}>
             Overview
           </a>
+          <a href="#/wiki/tutorials/hello-zero-c" onClick={(e) => { e.preventDefault(); onOpenWiki('tutorials/hello-zero-c') }}>
+            Tutorials
+          </a>
           <a href="#/wiki/getting-started/overview" className={wikiSlug ? 'is-active' : ''} onClick={(e) => { e.preventDefault(); onOpenWiki('getting-started/overview') }}>
-            Wiki &amp; Libraries (34)
+            Wiki &amp; Libraries
           </a>
           <a href="#/wiki/install/cli" onClick={(e) => { e.preventDefault(); onOpenWiki('install/cli') }}>
             Installation
@@ -92,7 +95,8 @@ export function HeaderBar({
         <nav id="mobile-nav-panel" className="mobile-nav-panel" aria-label="Mobile navigation">
           <div className="container mobile-nav-links">
             <a href="#top" onClick={(e) => { e.preventDefault(); onOpenLanding('top') }}>Overview</a>
-            <a href="#/wiki/getting-started/overview" onClick={(e) => { e.preventDefault(); onOpenWiki('getting-started/overview') }}>Wiki &amp; Libraries (34)</a>
+            <a href="#/wiki/tutorials/hello-zero-c" onClick={(e) => { e.preventDefault(); onOpenWiki('tutorials/hello-zero-c') }}>Tutorials (v0.2.0)</a>
+            <a href="#/wiki/getting-started/overview" onClick={(e) => { e.preventDefault(); onOpenWiki('getting-started/overview') }}>Wiki &amp; Libraries</a>
             <a href="#/wiki/install/cli" onClick={(e) => { e.preventDefault(); onOpenWiki('install/cli') }}>Installation Guide</a>
             <a href="#benchmarks" onClick={(e) => { e.preventDefault(); onOpenLanding('benchmarks') }}>Benchmarks</a>
             <a href="#syntax" onClick={(e) => { e.preventDefault(); onOpenLanding('syntax') }}>Syntax &amp; Highlighter</a>

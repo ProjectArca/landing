@@ -156,17 +156,24 @@ export function App() {
 
               <div className="hero-actions">
                 <a
-                  href="#/wiki/getting-started/overview"
+                  href="#/wiki/tutorials/hello-zero-c"
                   className="btn-solid"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    openWiki('tutorials/hello-zero-c')
+                  }}
+                >
+                  Start v0.2.0 Tutorials
+                </a>
+                <a
+                  href="#/wiki/getting-started/overview"
+                  className="btn-outline"
                   onClick={(e) => {
                     e.preventDefault()
                     openWiki('getting-started/overview')
                   }}
                 >
-                  Explore Docs &amp; Library Wiki
-                </a>
-                <a href="#benchmarks" className="btn-outline">
-                  Benchmarks
+                  Docs &amp; Library Wiki
                 </a>
               </div>
 

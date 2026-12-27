@@ -84,7 +84,7 @@ export function WikiView({ activeSlug, onSelectSlug, onBackHome }: WikiViewProps
             id="wiki-filter-input"
             type="search"
             className="lib-search-input"
-            placeholder="Filter guides & 34 libs..."
+            placeholder="Filter guides, tutorials & libs..."
             value={sidebarQuery}
             onChange={(e) => setSidebarQuery(e.target.value)}
           />

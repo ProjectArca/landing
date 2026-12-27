@@ -2,6 +2,7 @@ import { BACKEND_WIKI_ARTICLES } from './backendLibsData'
 import { NATIVE_IOT_WIKI_ARTICLES } from './nativeIotLibsData'
 import { STD_CORE_WIKI_ARTICLES } from './stdCoreLibsData'
 import { STD_SYS_WIKI_ARTICLES } from './stdSysLibsData'
+import { TUTORIAL_WIKI_ARTICLES } from './tutorialsData'
 import { WIKI_GUIDE_ARTICLES } from './wikiGuidesData'
 import type { WikiArticle, WikiNavGroup } from './wikiTypes'
 
@@ -12,6 +13,7 @@ export const STD_WIKI_ARTICLES: WikiArticle[] = [
 
 export const ALL_WIKI_ARTICLES: WikiArticle[] = [
   ...WIKI_GUIDE_ARTICLES,
+  ...TUTORIAL_WIKI_ARTICLES,
   ...STD_WIKI_ARTICLES,
   ...BACKEND_WIKI_ARTICLES,
   ...NATIVE_IOT_WIKI_ARTICLES,
@@ -26,6 +28,7 @@ export const ALL_LIBRARY_ARTICLES: WikiArticle[] = [
 const GROUP_LABELS: { id: WikiNavGroup['id']; title: string }[] = [
   { id: 'getting-started', title: 'Getting Started' },
   { id: 'installation', title: 'Installation & Setup' },
+  { id: 'tutorials', title: 'Tutorials (v0.2.0)' },
   { id: 'std', title: 'Internal Standard Library (std/*)' },
   { id: 'backend', title: 'Backend, Web & Data (libs/*)' },
   { id: 'desktop', title: 'Desktop & Native UI (libs/*)' },

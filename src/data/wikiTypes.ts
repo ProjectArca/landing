@@ -1,6 +1,7 @@
 export type WikiGroupId =
   | 'getting-started'
   | 'installation'
+  | 'tutorials'
   | 'std'
   | 'backend'
   | 'desktop'
