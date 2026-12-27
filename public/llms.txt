@@ -1,44 +1,38 @@
-# Arca (`v0.2027.01`)
+# Arca (`v0.2.0`)
 
-> Zero-GC systems-to-web programming language (AIR -> C / Cranelift / WASM / `--no-std` bare-metal MCU) with TypeScript & Go ergonomics, Per-Request & Per-Frame Arena memory, explicit `T ! E` error unions, and Zero-Cost C FFI (`0 extern fn` in application code).
+> Fast, zero-GC, multi-purpose systems programming language compiling via **self-contained Cranelift + `arca-ld`** (zero C/Zig required), **C99 `-O3`**, and a **direct zero-dep `.wasm`/WASI binary emitter**, with **ArcaX (`.arcax`) React-parity JSX + AOT Tailwind CSS**, **90 first-party packages**, compile-time capability security, and a **zero-`node_modules` JS/TS/JSX bundler & HMR dev server**.
 
 - **Website:** https://arca-lang.pages.dev
+- **Repository:** https://github.com/ProjectArca/arca
+- **Release Notes (v0.2.0):** https://github.com/ProjectArca/arca/releases/tag/v0.2.0
+- **Changelog:** https://github.com/ProjectArca/arca/blob/main/CHANGELOG.md
 - **Full AI Documentation Bundle:** https://arca-lang.pages.dev/llms-full.txt
-- **One-Line Installer (macOS arm64, Linux x86_64/aarch64):**
+- **One-Line Installer:**
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/ProjectArca/project-arca/main/scripts/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/ProjectArca/arca/main/scripts/install.sh | bash
   ```
-- **Source & Release Notes:**
-  - [Arca v0.2027.01 Release Notes](https://github.com/ProjectArca/project-arca/blob/main/docs/releases/v0.2027.01.md)
-  - [Canonical Language Guide](https://github.com/ProjectArca/project-arca/blob/main/docs/guides/language-guide.md)
-  - [Architecture Design Docs (ADRs 01-10)](https://github.com/ProjectArca/project-arca/blob/main/docs/design/README.md)
-  - [Benchmarks Report](https://github.com/ProjectArca/project-arca/blob/main/docs/reports/benchmark-report.md)
-  - [Security Audit (14 CVEs Fixed)](https://github.com/ProjectArca/project-arca/blob/main/docs/reports/security-audit.md)
 
-## Non-Negotiable Syntax Rules for AI Agents
-- No trailing semicolons in canonical code (`arca fmt` strips them).
-- Use `.` for **all** static constructors (`App.bind(8080)`), methods (`c.inc(1)`), and enum variants (`Status.Ok`, `Status.Err(code)`). Never emit `::`.
-- Use `let mut` for mutable bindings (`E0213` rejects mutating immutable `let`).
-- `match` on enums must be exhaustive (`E0214` rejects missing variants without `_`).
-- Error handling uses `T ! E`, `?`, `fail("msg")`, `defer`, and `fn main() -> i32 ! string`. No `Result<T, E>` wrapper.
-- Generics use `struct Box<T>`, `extend Box<T>`, `struct Pair<A, B>`, `fn identity<T>(x: T) -> T` (monomorphized in HIR).
-- Application code MUST have **`0 extern fn`**. Always run `arca check --json <file>` before executing.
+## Non-Negotiable Syntax & Security Rules for AI Agents
+- Omit trailing semicolons in canonical style (`arca fmt` strips them).
+- Use `.` for static constructors, methods, and enum variants (`Status.Ok`). Never emit `::`.
+- Use `let mut` for mutable bindings (`E0213`).
+- `match` on enums must be exhaustive (`E0214`).
+- Error handling uses `T ! E`, `?`, `fail("msg")`, `defer`, and `fn main() -> i32 ! string`.
+- Generics use `struct Box<T>`, `extend Box<T>`, `fn id<T>(x: T) -> T`.
+- Sans-I/O by default: pure libraries declare `caps = []` in `arca.toml`. Host access (`Fs`, `Net`, `Process`, `Env`, `Stdio`, `Clock`, `Random`, `Db`, `Scheduler`, `Ffi`) requires explicit `needs { ... }` / `[[grant]]`.
+- Pure-Arca `std/crypto` is verified against FIPS/RFC test vectors, not independently audited. Use `--cgo` under `needs { Ffi }` for externally audited native crypto in production.
 
-## CLI Workflow
+## CLI Workflow (`v0.2.0`)
 - `arca init <app>` — scaffold `arca.toml` + `src/main.arca`
-- `arca check --json <file>` — returns `[]` or `[{"file","line","col","code","message","hint"}]`
-- `arca fmt <file|dir>` — canonical 4-space formatter preserving comments
-- `arca run <file>` — fast unoptimized compile & execute
-- `arca build <file> [--backend=c|cranelift|wasm] [--no-std] [--emit-c]` — `-O3` hardened native build by default
-- `arca lsp` — Language Server Protocol over stdio (`editors/vscode-arca`, `editors/zed-arca`)
-
-## Internal Standard Library (`std/*` — 19 Built-in Modules)
-Import directly without adding to `arca.toml`:
-- `std/alloc` (`Arena`, `Pool`), `std/async` (`Future`), `std/bytes` (`ByteBuf`, `crc16_modbus`, `crc32`), `std/collections` (`Vec`, `StringMap`, `HashMap`, `List`, `Queue`, `Deque`, `HashSet`), `std/env` (`get`, `get_or`, `load_dotenv`, `args`), `std/fs` (`read`, `write`, `mkdir_all`, `exists`, `list_dir`), `std/http` (`get`, `post`, `Response`), `std/io` (`read_line`, `stdout_write`, `stderr_write`), `std/json` (`get`, `escape`, `quote`, `url_decode`), `std/log` (`info`, `info_json`, `warn_json`, `error_json`), `std/net` (`TcpListener`, `connect`, `send`, `recv`), `std/os` (`name`, `arch`, `cpu_count`), `std/path` (`join`, `filename`, `extension`, `stem`, `normalize`), `std/process` (`run`, `output`, `exit`), `std/random` (`next_u64`, `hex`, `uuid_v4`), `std/regex` (`Regex.compile`, `.is_match`, `.find`, `.replace_all`), `std/string` (`len`, `trim`, `contains`, `split`, `replace`, `format`, `to_string`, `parse_i64`), `std/testing` (`assert_eq`, `assert_eq_str`, `report`), `std/time` (`now_ms`, `unix_ms`, `format_iso8601`, `parse_iso8601`, `Instant`).
-- Docs: [Internal Standard Library Reference](https://github.com/ProjectArca/project-arca/blob/main/docs/guides/libraries.md)
-
-## Official External Ecosystem Packages (`libs/*` — 15 Packages via `arca.toml`)
-- **Backend & Web (7):** `arca-web`, `arca-sqlite`, `arca-pg`, `arca-redis`, `arca-validate`, `arca-crypto`, `arca-cli-kit`
-- **Desktop & Native (2):** `arca-desk`, `arca-native`
-- **IoT, Edge & Bare-Metal `--no-std` (6):** `arca-mqtt`, `arca-modbus`, `arca-serial`, `arca-hw`, `arca-cbor`, `arca-hal`
-- Docs & Install Snippets: [External Libraries Installation & API Guide](https://github.com/ProjectArca/project-arca/blob/main/docs/guides/external-libs.md)
+- `arca check --json <file>` — structured JSON diagnostics
+- `arca fmt [--check] [path]` — JSX-aware idempotent `.arca` + `.arcax` formatter
+- `arca lint [--json] [--deny-warnings] [path]` — AST linter (Hooks, Tailwind, keys, raw draw)
+- `arca pkg audit` — verify direct & transitive host capability grants (90/90 `pkg/` pass)
+- `arca build <file> [--target=<triple>] [-o <out>] [--backend=cranelift|c|wasm|llvm] [--cgo]` — defaults to self-contained Cranelift + `arca-ld` (zero C/Zig)
+- `arca build <file> --target=wasm --emit-js --bundle-html -o dist/app.wasm` — direct zero-dep WASM + 1.5 KB JS loader + HTML
+- `arca build <file> --target=wasi -o dist/app_wasi.wasm` — WASI Preview 1 binary
+- `arca bundle <entry> [-o dist/app.js] [--minify] [--sourcemap] [--format=iife|esm]` — zero-`node_modules` TS/JSX/CSS bundler
+- `arca dev [dir] [--port=5173]` — instant TS/JSX transform + `/__arca_hmr` SSE live-reload server
+- `arca toolchain status|targets|setup|build-sysroot` — manage `arca-ld` and cross-platform sysroots
+- `arca map <dir> --sig --docs` / `arca show <symbol>` / `arca guide list` — live agent introspection
+- `arca lsp` — Language Server Protocol over stdio

@@ -31,7 +31,7 @@ export function HeaderBar({
             <path d="M9.2 13.2H14.8" stroke="#C83E2B" strokeWidth="1.75" />
           </svg>
           <span>Arca</span>
-          <small>v0.2027.01</small>
+          <small>v0.2.0</small>
         </a>
 
         <nav className="header-nav" aria-label="Primary navigation">
@@ -47,8 +47,8 @@ export function HeaderBar({
           <a href="#benchmarks" onClick={(e) => { e.preventDefault(); onOpenLanding('benchmarks') }}>
             Benchmarks
           </a>
-          <a href="https://github.com/ProjectArca/project-arca/blob/main/docs/releases/v0.2027.01.md" target="_blank" rel="noreferrer">
-            Release Notes
+          <a href="https://github.com/ProjectArca/arca/releases/tag/v0.2.0" target="_blank" rel="noreferrer">
+            v0.2.0 Release
           </a>
         </nav>
 

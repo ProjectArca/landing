@@ -172,7 +172,7 @@ fn identity<T>(x: T) -> T { x }
 
 fn main() -> i32 {
     let bx = Box<i64> { val: 42 }
-    let inferred = Box { val: identity("v0.2027.01") }
+    let inferred = Box { val: identity("v0.2.0") }
     let nested = Box<Box<i64>> { val: bx }
     let p = Pair<i64, string> { first: nested.val.get(), second: inferred.get() }
     println(\`\${p.second}:box=\${p.first}\`)
@@ -265,12 +265,12 @@ export const BENCHMARK_SUITES: BenchmarkSuite[] = [
 ]
 
 export const ECOSYSTEM_PACKAGES = [
-  { name: 'arca-web', role: 'Multi-core SO_REUSEPORT kqueue/epoll server, radix router, middleware, SSE', status: '119k RPS · 4.7 MB RSS' },
-  { name: 'arca-sqlite', role: 'SQLite 3.54.0 WAL default, Pool, Transaction, QueryBuilder, Migrator', status: '31 ms 50k inserts · 20 ms reads' },
-  { name: 'arca-crypto', role: 'OpenSSL 3.5.2 hardware SHA-256, AES-256-GCM, Ed25519, ML-DSA-65, ML-KEM-768', status: '74 ms / 100 MB · NIST PQC KAT' },
-  { name: 'arca-native', role: 'ARM NEON SIMD vectors, O(1) FrameArena, Canvas2D software/native rasterizer', status: '0 leaks across 120-frame loop' },
-  { name: 'arca-desk', role: 'Cross-platform desktop WebView + typed IPC (WKWebView, WebKitGTK, WebView2)', status: 'macOS · Linux · Windows' },
-  { name: 'arca-cli-kit', role: 'Subcommands, typed flags, positional args, OS argv/exit-code integration', status: 'Zero external deps' },
+  { name: 'pkg/http + std/ws', role: 'Chunked codec, cookies, CORS, :param Router, RFC 6455 WebSocket upgrade', status: 'Sans-I/O · caps = []' },
+  { name: 'pkg/bsqlite', role: 'SQLite3 binary primitives, in-memory SQL engine & CRC32 WAL replay', status: '90/90 pkg audit PASS' },
+  { name: 'std/crypto + pkg/secp256k1', role: 'Pure-Arca SHA-1/256/Keccak/SHA3, HMAC, PBKDF2, ChaCha20, U256, RLP, Merkle', status: 'FIPS/RFC vector tested*' },
+  { name: 'pkg/react + pkg/ui + pkg/native', role: 'ArcaX JSX, Hooks, Context, Zustand Store, AOT Tailwind & Metal GPU mount', status: '0.0% idle CPU · 936 KB app' },
+  { name: 'arca-wasm + arca-bundler', role: 'Direct zero-dep .wasm/WASI emitter + zero-node_modules TS/JSX bundler & HMR', status: '368 B WASM · 1.5 KB loader' },
+  { name: 'arca-linker + CGO', role: 'Self-contained lld driver, pure-Rust .a archiver & Mach-O signer + --cgo', status: 'Zero C/Zig default build' },
 ]
 
 export const SYNTAX_RULES = [

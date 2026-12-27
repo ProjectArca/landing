@@ -1,5 +1,5 @@
-# Arca (`v0.2026.13`) — AI Agent & Human Quick Reference
-Native systems language (AIR -> C / LLVM / WASM), zero GC, manual/arena memory, zero-cost C FFI.
+# Arca (`v0.2.0`) — AI Agent & Human Quick Reference
+Multi-purpose systems language (Cranelift + `arca-ld` zero C/Zig, C99 `-O3`, direct `.wasm`/WASI emitter), ArcaX JSX + AOT Tailwind UI, 90 first-party packages, and zero-`node_modules` bundler (`arca bundle` / `arca dev`).
 Golden rule for AI Agents: NEVER hallucinate syntax, NEVER emit `extern fn` in application code, ALWAYS run `arca check --json <file>` to verify before running.
 
 ## 1. Program Structure & Declarations

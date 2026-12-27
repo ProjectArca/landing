@@ -16,7 +16,7 @@ function parseWikiHash(): string | null {
 }
 
 export function App() {
-  const [cliMode, setCliMode] = useState<'install' | 'release' | 'cranelift'>('install')
+  const [cliMode, setCliMode] = useState<'install' | 'cranelift' | 'release' | 'wasm'>('install')
   const [copiedCli, setCopiedCli] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [wikiSlug, setWikiSlug] = useState<string | null>(() => parseWikiHash())
@@ -31,13 +31,13 @@ export function App() {
     const metaDesc = document.querySelector('meta[name="description"]')
     if (wikiSlug) {
       const article = findWikiArticle(wikiSlug)
-      document.title = `Arca Wiki — ${article.title} (v0.2027.01)`
+      document.title = `Arca Wiki — ${article.title} (v0.2.0)`
       metaDesc?.setAttribute('content', `${article.title}: ${article.summary}`)
     } else {
-      document.title = 'Arca v0.2027.01 — Zero-GC Systems-to-Web Language · Native Speed'
+      document.title = 'Arca v0.2.0 — Fast like C. Readable by Humans & AI.'
       metaDesc?.setAttribute(
         'content',
-        'Arca compiles TypeScript-and-Go ergonomics to native C (-O3), Cranelift, WASM, and --no-std MCUs with zero Garbage Collector: 90.7k–119k RPS, 4.8 MB RSS, 80 KB binaries, generics, and 34 built-in & ecosystem libraries.',
+        'Arca v0.2.0 compiles TypeScript-and-React ergonomics (.arca / .arcax + AOT Tailwind) straight to native binaries via self-contained Cranelift + arca-ld (zero C/Zig), C99 -O3, direct WASM/WASI, plus a built-in JS/TS/JSX bundler and 90 first-party packages.',
       )
     }
   }, [wikiSlug])
@@ -60,10 +60,12 @@ export function App() {
 
   const cliCommand =
     cliMode === 'install'
-      ? 'curl -fsSL https://raw.githubusercontent.com/ProjectArca/project-arca/main/scripts/install.sh | sh'
-      : cliMode === 'release'
+      ? 'curl -fsSL https://raw.githubusercontent.com/ProjectArca/arca/main/scripts/install.sh | bash'
+      : cliMode === 'cranelift'
         ? 'arca build src/main.arca'
-        : 'arca build src/main.arca --backend=cranelift'
+        : cliMode === 'release'
+          ? 'arca build src/main.arca --backend=c -O3'
+          : 'arca build src/main.arca --target=wasm --bundle-html'
 
   const copyCli = async () => {
     try {
@@ -99,14 +101,16 @@ export function App() {
           <div className="container hero-grid">
             <div className="hero-copy">
               <h1>
-                Readable like TypeScript.
+                Fast like C.
                 <br />
-                Compiled like C.
+                Readable by humans &amp; AI.
               </h1>
               <p className="hero-lead">
-                Arca is a static systems-to-web language with zero garbage collection, one error
-                model (<code>T ! E</code>), and dual native backends (<code>zig cc -O3</code> and
-                Cranelift). Built for HTTP services, SQLite WAL apps, PQC crypto, and SIMD compute.
+                Arca <strong>v0.2.0</strong> ships a self-contained{' '}
+                <strong>Cranelift + <code>arca-ld</code></strong> toolchain (zero C/Zig required),{' '}
+                <code>.arcax</code> JSX + AOT Tailwind UI, <strong>90 first-party packages</strong>,
+                direct <code>.wasm</code>/WASI emission, and a zero-<code>node_modules</code>{' '}
+                JS/TS/JSX bundler.
               </p>
 
               <div className="cli-strip">
@@ -116,21 +120,28 @@ export function App() {
                     className={cliMode === 'install' ? 'is-active' : ''}
                     onClick={() => setCliMode('install')}
                   >
-                    Install CLI (curl | sh)
-                  </button>
-                  <button
-                    type="button"
-                    className={cliMode === 'release' ? 'is-active' : ''}
-                    onClick={() => setCliMode('release')}
-                  >
-                    C Backend (-O3 Release)
+                    Install v0.2.0
                   </button>
                   <button
                     type="button"
                     className={cliMode === 'cranelift' ? 'is-active' : ''}
                     onClick={() => setCliMode('cranelift')}
                   >
-                    Cranelift Dev (&lt;200 ms)
+                    Cranelift (Zero C/Zig)
+                  </button>
+                  <button
+                    type="button"
+                    className={cliMode === 'release' ? 'is-active' : ''}
+                    onClick={() => setCliMode('release')}
+                  >
+                    C99 (-O3 Max Speed)
+                  </button>
+                  <button
+                    type="button"
+                    className={cliMode === 'wasm' ? 'is-active' : ''}
+                    onClick={() => setCliMode('wasm')}
+                  >
+                    WASM / HTML
                   </button>
                 </div>
                 <div className="cli-command-box">
@@ -161,20 +172,20 @@ export function App() {
 
               <dl className="hero-measurements" aria-label="Audited Arca performance highlights">
                 <div>
-                  <dt>HTTP @ c=50</dt>
+                  <dt>HTTP @ c=50 (-O3)</dt>
                   <dd>119,073 RPS</dd>
                 </div>
                 <div>
-                  <dt>Peak HTTP RSS</dt>
-                  <dd>4.73 MB</dd>
+                  <dt>fib(38) Build</dt>
+                  <dd>320 ms</dd>
                 </div>
                 <div>
-                  <dt>Release Binary</dt>
-                  <dd>79 KB</dd>
+                  <dt>WASM Binary</dt>
+                  <dd>368 B</dd>
                 </div>
                 <div>
-                  <dt>Warm Build</dt>
-                  <dd>52 ms</dd>
+                  <dt>pkg/ Audit</dt>
+                  <dd>90 / 90</dd>
                 </div>
               </dl>
             </div>
@@ -193,60 +204,67 @@ export function App() {
           <section className="quickstart-section" id="quickstart">
             <div className="quickstart-grid">
               <div>
-                <h2>Compiler Pipeline &amp; Documentation</h2>
+                <h2>Complete Toolchain &amp; Getting Started</h2>
                 <p>
-                  Every Arca program flows through Lexer, Parser, HIR monomorphization, Borrow/Mut
-                  Checker, AIR SSA optimizer (<code>mem2reg</code> + DCE), and C99, Cranelift, WASM,
-                  or freestanding <code>--no-std</code> MCU targets — verified with ASan+UBSan and
-                  10M+ fuzzing iterations.
+                  One binary covers the full stack: self-contained <strong>Cranelift +{' '}
+                  <code>arca-ld</code></strong> native cross-compilation (macOS arm64, Linux musl
+                  x86_64/aarch64), optional <strong>C99 <code>-O3</code></strong> &amp; Go-style{' '}
+                  <strong>CGO</strong> (<code>--cgo</code>), direct{' '}
+                  <strong><code>.wasm</code>/WASI</strong> output, zero-<code>node_modules</code>{' '}
+                  bundler (<code>arca bundle</code> / <code>arca dev</code>), JSX-aware{' '}
+                  <code>arca fmt</code>, AST <code>arca lint</code>, and <code>arca pkg audit</code>.
                 </p>
                 <div className="doc-link-row">
                   <a
-                    href="https://github.com/ProjectArca/project-arca/blob/main/docs/releases/v0.2027.01.md"
+                    href="https://github.com/ProjectArca/arca/releases/tag/v0.2.0"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    v0.2027.01 Release Notes
+                    v0.2.0 Release
                   </a>
                   <a
-                    href="https://github.com/ProjectArca/project-arca/blob/main/docs/guides/libraries.md"
+                    href="https://github.com/ProjectArca/arca/blob/main/CHANGELOG.md"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Std Library Docs
+                    Changelog
                   </a>
                   <a
-                    href="https://github.com/ProjectArca/project-arca/blob/main/docs/guides/external-libs.md"
+                    href="https://github.com/ProjectArca/arca/blob/main/README.md"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    External Packages Docs
+                    Getting Started
                   </a>
                   <a
-                    href="https://github.com/ProjectArca/project-arca/blob/main/docs/design/README.md"
+                    href="https://github.com/ProjectArca/arca/blob/main/pkg/README.md"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Design ADRs
+                    90 First-Party Packages
                   </a>
                 </div>
               </div>
               <div className="quickstart-commands">
                 <div>
-                  <span>Check types &amp; mutability (JSON diagnostics)</span>
-                  <code>arca check --json src/main.arca</code>
-                </div>
-                <div>
-                  <span>Format to canonical semicolon-free style</span>
-                  <code>arca fmt src/main.arca</code>
-                </div>
-                <div>
-                  <span>Fast native build via Cranelift</span>
-                  <code>arca build src/main.arca --backend=cranelift</code>
-                </div>
-                <div>
-                  <span>Production -O3 binary via deterministic C backend</span>
+                  <span>1. Self-contained native build (zero C/Zig)</span>
                   <code>arca build src/main.arca</code>
+                </div>
+                <div>
+                  <span>2. Cross-compile static Linux ELF64 from macOS</span>
+                  <code>arca build src/main.arca --target=x86_64-unknown-linux-musl</code>
+                </div>
+                <div>
+                  <span>3. Direct WASM + standalone HTML bundle</span>
+                  <code>arca build src/main.arca --target=wasm --bundle-html</code>
+                </div>
+                <div>
+                  <span>4. Zero-node_modules TS/JSX bundle + HMR dev server</span>
+                  <code>arca bundle --minify --sourcemap src/main.tsx -o dist/app.js</code>
+                </div>
+                <div>
+                  <span>5. Format, lint, capability audit &amp; JSON diagnostics</span>
+                  <code>arca fmt --check . &amp;&amp; arca lint . &amp;&amp; arca pkg audit</code>
                 </div>
               </div>
             </div>

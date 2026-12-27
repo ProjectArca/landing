@@ -1,6 +1,6 @@
 import type { WikiArticle } from './wikiTypes'
 
-const REPO_DOCS = 'https://github.com/ProjectArca/project-arca/blob/main/docs'
+const REPO_DOCS = 'https://github.com/ProjectArca/arca/blob/main/docs'
 
 export const WIKI_GUIDE_ARTICLES: WikiArticle[] = [
   {
@@ -8,9 +8,9 @@ export const WIKI_GUIDE_ARTICLES: WikiArticle[] = [
     title: 'Arca Overview & Core Philosophy',
     group: 'getting-started',
     groupLabel: 'Getting Started',
-    badge: 'v0.2027.01',
+    badge: 'v0.2.0',
     summary:
-      'Zero-GC systems-to-web programming language compiling to native C (-O3), Cranelift, WASM, and freestanding --no-std firmware.',
+      'Self-contained zero-GC systems-to-web language compiling via Cranelift + arca-ld (zero C/Zig), C99 -O3, direct WASM/WASI, plus ArcaX JSX UI and arca-bundler.',
     paragraphs: [
       'Arca bridges TypeScript/Go readability with predictable C execution speed without runtime garbage collection or borrow-lifetime ceremony. Request handlers and frames run on deterministic arena allocators, while native OS/hardware libraries bind directly via zero-cost [c_sources] manifests.',
       'Canonical Arca follows the "One Obvious Way" principle: omit trailing semicolons, use dot notation (.) for both methods and enum variants (Status.Ok), enforce mutability explicitly via let vs let mut (E0213), handle errors strictly via T ! E + ? + fail(...), and keep 0 extern fn in application code.',
@@ -52,20 +52,26 @@ fn main() -> i32 ! string {
     groupLabel: 'Getting Started',
     badge: 'Workflow',
     summary:
-      'Scaffold a project, run machine-readable diagnostics for editors/AI agents, compile optimized release binaries, and start the LSP server.',
+      'Scaffold a project, build with zero C/Zig via Cranelift + arca-ld, cross-compile Linux/WASM, bundle TS/JSX, and run capability audits.',
     paragraphs: [
-      'After installing the Arca CLI, scaffold a project directory containing arca.toml and src/main.arca. During development, arca check --json validates syntax, mutability (E0213), exhaustive pattern matching (E0214), and borrow rules in milliseconds.',
-      'For fast local iteration use arca run or arca build --backend=cranelift (< 200 ms). For production builds, arca build defaults to -O3 via deterministic C99/zig cc compilation with security mitigations (-fstack-protector-strong, -fPIE, -D_FORTIFY_SOURCE=2) and ~/.arca/cache object caching.',
+      'After installing the Arca CLI, scaffold a project directory containing arca.toml and src/main.arca. During development, arca check --json, arca lint --deny-warnings, and arca fmt --check validate syntax, Hooks/Tailwind rules, mutability (E0213), exhaustive pattern matching (E0214), and borrow rules.',
+      'Default arca build compiles directly via Cranelift + arca-ld with zero C compiler, Zig, or Xcode required (cross-compiling macOS arm64, Linux musl x86_64/aarch64, WASM, and WASI). Pass --backend=c -O3 for maximum LLVM loop speed, or --cgo / ARCA_CGO=1 when compiling inline C.',
     ],
     install: {
       label: 'Project Scaffold & Daily Commands',
       snippet: `arca init my-service
 cd my-service
 arca check --json src/main.arca
-arca fmt src/main.arca
+arca fmt --check . && arca lint --deny-warnings .
+arca pkg audit
 arca run src/main.arca
-arca build src/main.arca`,
-      prereqs: 'arca CLI in global PATH (plus zig cc or system C compiler for C backend)',
+arca build src/main.arca                                # Cranelift + arca-ld (zero C/Zig)
+arca build src/main.arca --target=x86_64-unknown-linux-musl
+arca build src/main.arca --backend=c -O3                # Max C99/LLVM loop speed
+arca build src/main.arca --target=wasm --bundle-html    # Zero-dep WASM + HTML
+arca bundle --minify --sourcemap src/main.tsx -o dist/app.js
+arca dev . --port=5173`,
+      prereqs: 'arca CLI in global PATH (zero C/Zig needed for default Cranelift, WASM, and bundler)',
     },
     apiGroups: [
       {
@@ -97,11 +103,11 @@ fn main() -> i32 {
     title: 'Parametric Generics & Monomorphization',
     group: 'getting-started',
     groupLabel: 'Getting Started',
-    badge: 'v0.2027.01',
+    badge: 'v0.2.0',
     summary:
       'Write generic struct Box<T>, Pair<A, B>, extend Box<T> methods, nested Box<Box<T>>, and generic functions with zero runtime boxing.',
     paragraphs: [
-      'Starting in Arca v0.2027.01, user-defined generics are monomorphized at the HIR level (arca-hir/src/mono) before typechecking, AIR optimization, and C/Cranelift code generation. Every concrete type instantiation expands into specialized native code identical to hand-written structs.',
+      'Starting in Arca v0.2.0, user-defined generics are monomorphized at the HIR level (arca-hir/src/mono) before typechecking, AIR optimization, and C/Cranelift code generation. Every concrete type instantiation expands into specialized native code identical to hand-written structs.',
       'Type arguments can be specified explicitly (Box<i64> { val: 42 }, identity<string>("ok")) or inferred automatically from argument/field expressions (Box { val: 9 }, pick_second(1, "yes")).',
     ],
     apiGroups: [
@@ -128,7 +134,7 @@ fn identity<T>(x: T) -> T { x }
 
 fn main() -> i32 {
     let explicit = Box<i64> { val: 42 }
-    let inferred = Box { val: identity("v0.2027.01") }
+    let inferred = Box { val: identity("v0.2.0") }
     let nested = Box<Box<i64>> { val: explicit }
     let pair = Pair<i64, string> { first: nested.val.get(), second: inferred.get() }
     println(\`\${pair.second} val=\${pair.first}\`)
@@ -150,14 +156,20 @@ fn main() -> i32 {
       'Because arca discovers ~/.arca/library/std automatically relative to its canonicalized executable and $HOME/.arca/library, running arca check or arca run works from any directory on your machine.',
     ],
     install: {
-      label: 'One-Line Global Installer (macOS arm64 & Linux x86_64 / aarch64)',
-      snippet: `curl -fsSL https://raw.githubusercontent.com/ProjectArca/project-arca/main/scripts/install.sh | sh
+      label: 'One-Line Global Installer (macOS, Linux & Windows Releases)',
+      snippet: `curl -fsSL https://raw.githubusercontent.com/ProjectArca/arca/main/scripts/install.sh | bash
 
-# Custom options (version pin / dry-run / skip shell rc edits):
-curl -fsSL https://raw.githubusercontent.com/ProjectArca/project-arca/main/scripts/install.sh | sh -s -- --version v0.2027.01 --dry-run
-ARCA_NO_MODIFY_PATH=1 sh scripts/install.sh --local-tarball ./dist/arca-v0.2027.01-darwin-arm64.tar.gz`,
-      prereqs: 'curl, tar, shasum or sha256sum, and zig (zig cc) or clang/gcc on PATH',
-      note: 'After install, run `arca version` or reload your shell (`source ~/.zshrc`).',
+# Verify self-contained toolchain & prebuilt sysroots:
+arca version
+arca toolchain status
+arca toolchain setup
+
+# Or build from source (requires Rust stable):
+git clone https://github.com/ProjectArca/arca.git
+cd arca && cargo build --release --bin arca-cli
+bash scripts/install.sh --local --force`,
+      prereqs: 'No C/Zig required for default Cranelift builds, WASM/WASI, or arca bundle/dev. C compiler only needed for --backend=c or --cgo.',
+      note: 'Release tarballs bundle bin/arca, library/, and all 90 first-party pkg/ packages with SHA256SUMS.txt.',
     },
     apiGroups: [
       {
@@ -175,11 +187,11 @@ ARCA_NO_MODIFY_PATH=1 sh scripts/install.sh --local-tarball ./dist/arca-v0.2027.
 import { len } from "std/string"
 
 fn main() -> i32 {
-    println(\`len=\${len("Arca v0.2027.01")}\`)
+    println(\`len=\${len("Arca v0.2.0")}\`)
     0
 }`,
     verifyCmd: 'which arca && arca version && arca run /tmp/hello.arca',
-    docsUrl: `${REPO_DOCS}/releases/v0.2027.01.md`,
+    docsUrl: `https://github.com/ProjectArca/arca/releases/tag/v0.2.0`,
   },
   {
     slug: 'install/packages',
@@ -198,7 +210,7 @@ fn main() -> i32 {
       snippet: `[package]
 name = "my-backend"
 version = "0.1.0"
-arca = "0.2027.01"
+arca = "0.2.0"
 edition = "2026"
 
 [dependencies]
